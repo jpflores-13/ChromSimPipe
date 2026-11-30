@@ -406,7 +406,7 @@ explains P(s), its local slope, and how to plot them from `ps_curves.tsv` and
 | `profiles/<site>/env.sh` | Module loads for that site |
 | `workflows/ChromSimPipe.snakefile` | The workflow |
 | `workflows/utils/benchmarking.py` | Builds `{runName}_benchmarking.tsv` |
-| `envs/*.yml` | Conda environments used by the rules: `cohesin_sim.yml` and `ctcf_extraction.yml` (built by Snakemake), or `chromsimpipe_all.yml`, both in one, for administrator-built setups |
+| `envs/*.yml` | Conda environments used by the rules: `cohesin_sim.yml`, `ctcf_extraction.yml` and `ctcf_occupancy.yml` (built by Snakemake), or `chromsimpipe_all.yml`, all three in one, for administrator-built setups |
 
 ---
 

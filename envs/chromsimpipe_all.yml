@@ -1,7 +1,7 @@
 name: chromsimpipe
-## envs/cohesin_sim.yml + envs/ctcf_extraction.yml in one environment, for
-## clusters where an administrator builds environments (see docs/setup.qmd).
-## Point both condaEnvs entries (sim, ctcf) at the built environment.
+## envs/cohesin_sim.yml + envs/ctcf_extraction.yml + envs/ctcf_occupancy.yml in one
+## environment, for clusters where an administrator builds environments (see
+## docs/setup.qmd). Point the condaEnvs entries (sim, ctcf, occupancy) at the built environment.
 channels:
   - conda-forge
   - bioconda
@@ -24,6 +24,7 @@ dependencies:
   - wget
   - matplotlib
   - openpyxl
+  - pybigwig>=0.3.22  # CTCF occupancy from ChIP bigWigs
   - cython
   - setuptools
   - c-compiler         # polysim compiles its Cython module on first use

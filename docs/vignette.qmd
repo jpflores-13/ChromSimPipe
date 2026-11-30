@@ -412,10 +412,11 @@ instead.
 
 ### Build the conda environments on a compute node
 
-The rules run in two conda environments, listed under `condaEnvs:` in the
+The rules run in conda environments listed under `condaEnvs:` in the
 config: `sim` (`envs/cohesin_sim.yml`: polysim, polychrom, OpenMM, cooler,
-hic2cool) and `ctcf` (`envs/ctcf_extraction.yml`: bedtools, samtools,
-MEME/FIMO). Snakemake builds them the first time they are needed. Building
+hic2cool), `ctcf` (`envs/ctcf_extraction.yml`: bedtools, samtools,
+MEME/FIMO) and, for conditions that set CTCF strength from occupancy,
+`occupancy` (`envs/ctcf_occupancy.yml`: pyBigWig). Snakemake builds them the first time they are needed. Building
 needs more memory than a login node allows and takes about 30 minutes, so do
 it once, by hand, on a compute node:
 
@@ -442,7 +443,7 @@ exit
 
 If your cluster doesn't let users build conda environments, ask the
 administrator to build `envs/chromsimpipe_all.yml` (everything in one
-environment) and point both `condaEnvs` entries at it; see
+environment) and point the `condaEnvs` entries (`sim`, `ctcf`, `occupancy`) at it; see
 [Setup: environments built by an administrator](setup.qmd#environments-built-by-an-administrator).
 Skip the build step above in that case.
 

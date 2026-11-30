@@ -93,6 +93,7 @@ notify:
 condaEnvs:
   sim:  'envs/cohesin_sim.yml'        # polysim, polychrom, OpenMM, cooler, hic2cool, analysis
   ctcf: 'envs/ctcf_extraction.yml'    # bedtools, samtools, MEME/FIMO
+  occupancy: 'envs/ctcf_occupancy.yml'   # pyBigWig: CTCF occupancy from ChIP bigWigs
 
 
 ## =============================================================================

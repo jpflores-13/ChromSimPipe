@@ -49,9 +49,9 @@ notify:                        # emails at workflow start / success / error
   events:  ['start', 'success', 'error']
   command: 'mail -s {subject} {email}'   # body on stdin
 condaEnvs:                     # env file, env name, or env path
-  sim:  'envs/cohesin_sim.yml'   # or both: an env built from envs/chromsimpipe_all.yml
-  ctcf: 'envs/ctcf_extraction.yml'
-  # occupancy: 'envs/ctcf_occupancy.yml'   # optional; this is the default
+  sim:       'envs/cohesin_sim.yml'      # or all three: an env built from envs/chromsimpipe_all.yml
+  ctcf:      'envs/ctcf_extraction.yml'
+  occupancy: 'envs/ctcf_occupancy.yml'   # optional; this is the default
 
 loci:       [{name, chrom, region_start, region_end, label, anchor_bp}, ...]
 conditions: [...]              # see below; each is simulated at every locus

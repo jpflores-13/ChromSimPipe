@@ -179,8 +179,8 @@ the activated environment's own interpreter, because in cluster jobs another
 `python` (for example the launcher's `env/` venv) can come first on `PATH`.
 
 On clusters where users can't build environments, an administrator builds
-`envs/chromsimpipe_all.yml` (everything in one environment) and both
-`condaEnvs` entries point at its path; see
+`envs/chromsimpipe_all.yml` (everything in one environment) and the
+`condaEnvs` entries (`sim`, `ctcf`, `occupancy`) point at its path; see
 [Setup](setup.qmd#environments-built-by-an-administrator).
 
 ### Resource values in profiles
