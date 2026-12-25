@@ -52,6 +52,25 @@ def _find_contacts(args):
     return pairs
 
 
+
+def _has_frame(grp) -> bool:
+    """True if an HDF5 group holds one polychrom frame (plain or delta-compressed)."""
+    import h5py
+    return isinstance(grp, h5py.Group) and ("pos" in grp or "pos_delta" in grp)
+
+
+def _read_frame(grp):
+    """Read one frame as float64 (N, 3). Handles old ('pos') and new polychrom
+    ('pos_delta' + anchors) HDF5Reporter formats."""
+    import numpy as _np
+    if "pos" in grp:
+        return _np.asarray(grp["pos"], dtype=_np.float64)
+    from polychrom.hdf5_format import decode_positions
+    return _np.asarray(decode_positions(
+        grp["pos_delta"][:], grp["pos_anchor_idx"][:],
+        grp["pos_anchor_pos"][:], grp.attrs["pos_precision"]), dtype=_np.float64)
+
+
 def _block_file_tile_contact_worker(args):
     """Hansen-style worker: open one HDF5 block file, walk every frame × tile
     sub-region, return a partial (N_locus, N_locus) contact map and the
@@ -76,9 +95,9 @@ def _block_file_tile_contact_worker(args):
         keys = sorted(hf.keys(), key=lambda x: int(x) if x.isdigit() else 0)
         for key in keys:
             grp = hf[key]
-            if not (isinstance(grp, h5py.Group) and "pos" in grp):
+            if not _has_frame(grp):
                 continue
-            frame = _np.asarray(grp["pos"], dtype=_np.float64)
+            frame = _read_frame(grp)
             for off in tile_offsets:
                 sub = frame[off : off + N_locus]
                 if sub.shape[0] != N_locus:
@@ -361,8 +380,8 @@ def extract_tiles_and_average(
         with _h5py.File(block_files[0], "r") as _hf:
             _keys = sorted(_hf.keys(), key=lambda x: int(x) if x.isdigit() else 0)
             _first_key = next(k for k in _keys
-                              if isinstance(_hf[k], _h5py.Group) and "pos" in _hf[k])
-            chrom_size = int(_hf[_first_key]["pos"].shape[0])
+                              if _has_frame(_hf[k]))
+            chrom_size = int(_read_frame(_hf[_first_key]).shape[0])
         if chrom_size == N_locus:
             # Single-locus: one "tile" at offset 0.
             return _extract_tiles_file_parallel(
@@ -547,7 +566,7 @@ def load_conformations_h5(sim_dir: str):
         for bf in block_files:
             with h5py.File(bf, "r") as hf:
                 for key in sorted(hf.keys(), key=lambda x: int(x) if x.isdigit() else 0):
-                    if isinstance(hf[key], h5py.Group) and "pos" in hf[key]:
+                    if isinstance(hf[key], h5py.Group) and ("pos" in hf[key] or "pos_delta" in hf[key]):
                         entries.append((bf, key))
         if entries:
             def _iter():
@@ -563,7 +582,16 @@ def load_conformations_h5(sim_dir: str):
                         # np.asarray(..., dtype=...) forces a contiguous copy
                         # into a fresh numpy buffer, decoupling the yielded
                         # frame from the HDF5 dataset object.
-                        yield np.asarray(cur_hf[key]["pos"], dtype=np.float64)
+                        grp = cur_hf[key]
+                        if "pos" in grp:
+                            yield np.asarray(grp["pos"], dtype=np.float64)
+                        else:
+                            # Newer polychrom (HEAD, >=0.1.1) stores delta-compressed frames
+                            from polychrom.hdf5_format import decode_positions
+                            yield np.asarray(decode_positions(
+                                grp["pos_delta"][:], grp["pos_anchor_idx"][:],
+                                grp["pos_anchor_pos"][:], grp.attrs["pos_precision"]),
+                                dtype=np.float64)
                 finally:
                     if cur_hf is not None:
                         cur_hf.close()
